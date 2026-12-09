@@ -7,10 +7,10 @@ bug decides. Each guard opens with `FAIL-OPEN` or `FAIL-CLOSED` and a reason.
 
 - `protected-branch-guard` fails open. It runs before every edit; if it broke and refused, the
   session would be unusable and the guard would be removed. A removed guard guards nothing.
-- `edit-scope-guard` fails closed. It exists to stop writes outside the project, so "I could not
-  resolve the path" must not read as "fine". A false refusal costs one retry with a plainer path.
-- `test-db-guard` fails closed on exactly one case: a URL is set and its host cannot be read.
-  Everything unrelated to a test run allows.
+- `test-db-guard` fails closed on exactly one case: a URL is set and its host cannot be read. It
+  exists to stop a test run reaching a real database, so "I could not tell" must not read as
+  "fine". A false refusal costs one retry with a clearer URL. Everything unrelated to a test run
+  allows.
 
 ## 2. Derive, do not hardcode
 
@@ -32,8 +32,8 @@ a written reason, and an excuse with no reason does not count.
 ## 5. Test the refusal, not only the allow
 
 The cases that matter are the near-misses: a user named `localhost` in front of a remote host, a
-sibling folder sharing the project's name as a prefix, a symlink inside the project that points
-outside, a new file in a folder that does not exist yet.
+new file in a folder that does not exist yet, a detached HEAD, a repo with no origin to read the
+default branch from.
 
 A lived example from building this repo: the first `test-db-guard` silently allowed everything on
 macOS, because BSD `sed` has no `\|` alternation and the inline-URL extraction returned nothing.
